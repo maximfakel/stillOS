@@ -153,6 +153,6 @@
     <!-- B3 date under the clock (SimpleDateFormat), capitalised in code: "Thursday, 22 October". -->
     <string name="date_format_b3" translatable="false">EEEE, d MMMM</string>
     <string name="wmo_sleet">Sleet</string>
-    <string name="weather_credit">Weather: MET Norway (yr.no), CC BY 4.0</string>
+    <string name="weather_credit">Weather: MET Norway (yr.no), Open-Meteo, CC BY 4.0</string>
     <string name="weather_search_credit">Search: © OpenStreetMap contributors</string>
 </resources>

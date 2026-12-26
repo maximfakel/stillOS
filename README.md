@@ -37,6 +37,8 @@ Paper, drawn to the launcher's layout pixel for pixel.</sub>
   Favourites first; Back returns to Home.
 - **A menu on every tile.** Hold OK on a tile (or press Menu on the remote): *Move*, *Replace* on Home,
   *Add to Favourites* or *Remove from Favourites* on the Apps screen, and *App info*.
+- **Nights stay dark.** The TV's own 05:00 timer can start it from a full power-off, screen and all. If nobody touches
+  the remote, the launcher puts it back to sleep two minutes later (`night_wake_time` in `config.xml`).
 - **Remote keys.** On the MiTV remote the Netflix key opens VK Video and ▦ opens the Apps screen. Change them in
   `launcher/app/src/main/res/values/config.xml` (`app_keys`).
 
@@ -82,14 +84,16 @@ To go back to the stock launcher, run
 
 ## Network
 
-The launcher talks to two services, and only for the weather:
+The launcher talks to three services, and only for the weather:
 
 - [MET Norway](https://api.met.no/) (the yr.no forecast): one small request every 30 minutes while Home or the
   screensaver is on screen, with the coordinates of the chosen city.
+- [Open-Meteo](https://open-meteo.com/): the same request, sent only when MET Norway does not answer. Whichever of
+  the two answered last is asked first.
 - [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/): only when you search for a city, with what you
   typed.
 
-Both are free, need no key and get a User-Agent naming this project. Nothing else leaves the TV: no accounts, no
+All are free, need no key and get a User-Agent naming this project. Nothing else leaves the TV: no accounts, no
 analytics.
 
 ## Logos and credits
@@ -101,6 +105,6 @@ endorses this project; if you own a mark and want it removed, open an issue. Eve
 - Launcher and tools: [cleanyourtv](https://github.com/Gathin23/cleanyourtv) by Gathin and contributors, MIT.
 - Icons: [Untitled UI](https://www.untitledui.com/free-icons) free set.
 - Font: [Outfit](https://fonts.google.com/specimen/Outfit), SIL Open Font License.
-- Weather data: [MET Norway](https://api.met.no/), CC BY 4.0. Place search: © OpenStreetMap contributors, ODbL.
+- Weather data: [MET Norway](https://api.met.no/) and [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Place search: © OpenStreetMap contributors, ODbL.
 
 The code is MIT, like the project it comes from: see [`LICENSE`](LICENSE).

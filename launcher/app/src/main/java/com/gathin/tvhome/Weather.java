@@ -40,11 +40,12 @@ import java.util.concurrent.Executors;
 
 /**
  * The B3 weather: now, today's high and low, and the next four hours, from MET Norway's locationforecast
- * (api.met.no, the yr.no data: free, no key, CC BY 4.0, credited in the city picker). City search goes to
- * OpenStreetMap's Nominatim. Open-Meteo was the first choice, but its servers do not answer from this TV's
- * network. The only network the launcher does: one small JSON request every 30 minutes while Home
- * or the screensaver is on screen, and the city search when the owner asks for it. The last answer is kept in SharedPreferences,
- * so Home shows it straight away after a reboot and when the network is down.
+ * (api.met.no, the yr.no data) or, when that does not answer, from Open-Meteo (OpenMeteo). Both are free, need no
+ * key and are CC BY 4.0, credited in the city picker; each has at some point been unreachable from this TV's
+ * network, so the one that answered last is asked first and the other stands in. City search goes to
+ * OpenStreetMap's Nominatim. The only network the launcher does: one small JSON answer every 30 minutes while Home
+ * or the screensaver is on screen, and the city search when the owner asks for it. The last answer is kept in
+ * SharedPreferences, so Home shows it straight away after a reboot and when the network is down.
  *
  * The city is the owner's choice (OK on the weather opens the picker); config.xml weather_city and
  * weather_latitude / weather_longitude give the first one.
@@ -150,23 +151,30 @@ final class Weather {
     private void fetch() {
         fetching = true;
         final float lat = prefs.getFloat("lat", 47.2357f), lon = prefs.getFloat("lon", 39.7015f);
+        final boolean openMeteoFirst = prefs.getBoolean("open_meteo", false);
         io.execute(() -> {
             String json = null;
-            try {
-                // MET asks for at most 4 decimals in the coordinates and an identifying User-Agent.
-                json = get(String.format(Locale.US,
-                        "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=%.4f&lon=%.4f", lat, lon));
-                new JSONObject(json).getJSONObject("properties").getJSONArray("timeseries").getJSONObject(0);
-            } catch (Exception e) {
-                android.util.Log.w("TvHome.Weather", "forecast failed: " + e);
-                json = null;
+            boolean openMeteo = openMeteoFirst;
+            for (int i = 0; i < 2 && json == null; i++) {
+                openMeteo = (i == 0) == openMeteoFirst;
+                try {
+                    // MET asks for at most 4 decimals in the coordinates and an identifying User-Agent.
+                    String got = openMeteo ? OpenMeteo.toMet(get(OpenMeteo.url(lat, lon))) : get(String.format(Locale.US,
+                            "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=%.4f&lon=%.4f", lat, lon));
+                    new JSONObject(got).getJSONObject("properties").getJSONArray("timeseries").getJSONObject(0);
+                    json = got;
+                } catch (Exception e) {
+                    android.util.Log.w("TvHome.Weather", (openMeteo ? "open-meteo" : "met.no") + " failed: " + e);
+                }
             }
+            final boolean answeredByOpenMeteo = openMeteo;
             final String answer = json;
             main.post(() -> {
                 fetching = false;
                 SharedPreferences.Editor ed = prefs.edit();
                 if (answer != null) {
-                    ed.putString("json", answer).putLong("fetched_at", System.currentTimeMillis()).remove("failed_at");
+                    ed.putString("json", answer).putLong("fetched_at", System.currentTimeMillis()).remove("failed_at")
+                            .putBoolean("open_meteo", answeredByOpenMeteo);
                 } else {
                     ed.putLong("failed_at", System.currentTimeMillis());
                 }

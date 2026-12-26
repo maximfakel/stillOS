@@ -234,7 +234,12 @@
          middle of a programme. Can also be set with "home_idle_clock_minutes": 10 in a theme's config.json. -->
     <integer name="home_idle_clock_minutes">0</integer>
 
-    <!-- B3 weather (Weather.java, MET Norway): the first city; after that the owner picks it with OK on the
+    <!-- The TV's own nightly timer. MediaTek TVs wake at 05:00 for background work, and from a full power-off that
+         turns the screen on (NightWake). When the TV comes on right at this time and the remote stays untouched for
+         two minutes, it goes back to sleep. Needs HomeKeyService (HOME_KEY_SERVICE=1) and Android 9. Empty: off. -->
+    <string name="night_wake_time" translatable="false">05:00</string>
+
+    <!-- B3 weather (Weather.java, MET Norway or Open-Meteo): the first city; after that the owner picks it with OK on the
          weather, and the choice is kept on the TV. -->
     <string name="weather_city" translatable="false">Ростов-на-Дону</string>
     <string name="weather_latitude" translatable="false">47.2357</string>

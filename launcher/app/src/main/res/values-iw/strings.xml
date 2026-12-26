@@ -125,7 +125,7 @@
     <string name="weather_searching">מחפש…</string>
     <string name="weather_search_none">לא נמצא דבר</string>
     <string name="weather_search_failed">החיפוש נכשל: אין חיבור</string>
-    <string name="weather_credit">מזג אוויר: MET Norway (yr.no), CC BY 4.0</string>
+    <string name="weather_credit">מזג אוויר: MET Norway (yr.no), Open-Meteo, CC BY 4.0</string>
     <string name="weather_search_credit">חיפוש: © תורמי OpenStreetMap</string>
     <string name="wmo_clear">בהיר</string>
     <string name="wmo_mainly_clear">בהיר בעיקר</string>
